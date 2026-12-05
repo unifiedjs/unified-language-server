@@ -6,6 +6,7 @@
 
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
+import path from 'node:path'
 import process from 'node:process'
 import fs from 'node:fs/promises'
 import {afterEach, test} from 'node:test'
@@ -35,6 +36,9 @@ let connection
 
 const testremarkrcPath = new URL('.testremarkrc.json', import.meta.url)
 afterEach(() => fs.rm(testremarkrcPath, {force: true}))
+
+const testremarkJsPath = new URL('testremark.js', import.meta.url)
+afterEach(() => fs.rm(testremarkJsPath, {force: true}))
 
 const testremarkignorePath = new URL('.testremarkignore', import.meta.url)
 afterEach(() => fs.rm(testremarkignorePath, {force: true}))
@@ -511,11 +515,109 @@ test('unified-engine errors', async () => {
         message:
           'Missing `processor`\n' +
           'Error: Missing `processor`\n' +
-          '    at engine (index.js:1:1)',
+          '    at engineCallback (index.js:1:1)',
         range: {start: {line: 0, character: 0}, end: {line: 0, character: 0}},
         severity: 1
       }
     ]
+  )
+})
+
+test('unified-engine errors with nested causes', async () => {
+  // A configuration file (`rcName: 'testremark'` + `.js`) that throws when it
+  // is imported. `unified-engine` wraps that error twice: in `Cannot import`
+  // and `Cannot parse file`. The paths are relative to the closest
+  // `package.json`, which is the root of this project.
+  const configPath = path.join('test', 'testremark.js')
+  await fs.writeFile(
+    testremarkJsPath,
+    'throw new TypeError("Cannot use this config")\n'
+  )
+  startLanguageServer('remark-with-warnings.js')
+  await connection.sendRequest(InitializeRequest.type, {
+    processId: null,
+    rootUri: null,
+    capabilities: {},
+    workspaceFolders: null
+  })
+  const uri = new URL('lsp.md', import.meta.url).href
+
+  const openDiagnosticsPromise = createOnNotificationPromise(
+    PublishDiagnosticsNotification.type
+  )
+  connection.sendNotification(DidOpenTextDocumentNotification.type, {
+    textDocument: {
+      uri,
+      languageId: 'markdown',
+      version: 1,
+      text: '# hi'
+    }
+  })
+  const openDiagnostics = await openDiagnosticsPromise
+
+  assert.equal(openDiagnostics.diagnostics.length, 1, 'should emit one error')
+  const [diagnostic] = openDiagnostics.diagnostics
+  assert.deepEqual(
+    diagnostic.range,
+    {start: {line: 0, character: 0}, end: {line: 0, character: 0}},
+    'should emit the error for the whole document'
+  )
+  assert.equal(diagnostic.severity, 1, 'should emit a fatal error')
+  const lines = diagnostic.message.split('\n')
+  assert.deepEqual(
+    lines.slice(0, 4),
+    [
+      'Cannot process file',
+      'Error: Cannot parse file `' + configPath + '`',
+      'Error: Cannot import `' + configPath + '`',
+      'TypeError: Cannot use this config'
+    ],
+    'should include every cause of the error, the deepest last, without the stacks of causes above it'
+  )
+  assert.match(
+    lines[4],
+    /^\s+at \S*testremark\.js:1:\d+$/,
+    'should include the stack of the deepest cause, which starts at the config file'
+  )
+})
+
+test('`textDocument/didOpen` (and messages with odd causes)', async () => {
+  startLanguageServer('remark-with-causes.js')
+
+  await connection.sendRequest(InitializeRequest.type, {
+    processId: null,
+    rootUri: null,
+    capabilities: {},
+    workspaceFolders: null
+  })
+
+  const openDiagnosticsPromise = createOnNotificationPromise(
+    PublishDiagnosticsNotification.type
+  )
+  connection.sendNotification(DidOpenTextDocumentNotification.type, {
+    textDocument: {
+      uri: new URL('lsp.md', import.meta.url).href,
+      languageId: 'markdown',
+      version: 1,
+      text: '# hi'
+    }
+  })
+  const openDiagnostics = await openDiagnosticsPromise
+
+  // `unified-engine` itself cannot report a cyclic cause (`vfile-reporter`
+  // recurses on it), so it adds a fifth diagnostic about its own crash.
+  // That one is not under test here.
+  assert.deepEqual(
+    openDiagnostics.diagnostics
+      .slice(0, 4)
+      .map(({message}) => cleanStack(message, 4)),
+    [
+      'Wrapped a plain object\nError: Wrapped a plain object\nplain object',
+      'Wrapped a stackless error\nError: Wrapped a stackless error\nError: stackless error',
+      'Wrapped a cyclic error\nError: Wrapped a cyclic error\nError: cyclic error\n    at error (causes.js:1:1)',
+      'Wrapped a null cause\nError: Wrapped a null cause\n    at error (causes.js:1:1)\n    at causes (causes.js:1:1)'
+    ],
+    'should show causes that are not errors, have no stack, or loop'
   )
 })
 
