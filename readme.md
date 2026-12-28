@@ -241,9 +241,9 @@ It should work anywhere where LSP 3.6.0 or later is implemented.
 
 ## Related
 
-* [`unified`](https://github.com/unifiedjs/unified)
+* [`unified`][unified]
   — create pipeline for working with syntax trees
-* [`unified-args`](https://github.com/unifiedjs/unified-args)
+* [`unified-args`][unified-args]
   — create a CLI for a unified pipeline
 
 ## Contribute
@@ -262,55 +262,55 @@ abide by its terms.
 
 <!-- Definitions -->
 
-[build-badge]: https://github.com/unifiedjs/unified-language-server/workflows/main/badge.svg
-
-[build]: https://github.com/unifiedjs/unified-language-server/actions
-
-[coverage-badge]: https://img.shields.io/codecov/c/github/unifiedjs/unified-language-server.svg
-
-[coverage]: https://codecov.io/github/unifiedjs/unified-language-server
-
-[downloads-badge]: https://img.shields.io/npm/dm/unified-language-server.svg
-
-[downloads]: https://www.npmjs.com/package/unified-language-server
-
-[esm only]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
-
-[size-badge]: https://img.shields.io/bundlephobia/minzip/unified-language-server.svg
-
-[size]: https://bundlephobia.com/result?p=unified-language-server
-
-[sponsors-badge]: https://opencollective.com/unified/sponsors/badge.svg
+[author]: https://github.com/aecepoglu
 
 [backers-badge]: https://opencollective.com/unified/backers/badge.svg
 
-[collective]: https://opencollective.com/unified
+[build]: https://github.com/unifiedjs/unified-language-server/actions
 
-[chat-badge]: https://img.shields.io/badge/chat-discussions-success.svg
+[build-badge]: https://github.com/unifiedjs/unified-language-server/workflows/main/badge.svg
 
 [chat]: https://github.com/unifiedjs/rehype/discussions
 
-[npm]: https://docs.npmjs.com/cli/install
+[chat-badge]: https://img.shields.io/badge/chat-discussions-success.svg
 
-[health]: https://github.com/unifiedjs/.github
+[coc]: https://github.com/unifiedjs/.github/blob/HEAD/code-of-conduct.md
+
+[collective]: https://opencollective.com/unified
 
 [contributing]: https://github.com/unifiedjs/.github/blob/HEAD/contributing.md
 
-[support]: https://github.com/unifiedjs/.github/blob/HEAD/support.md
+[coverage]: https://codecov.io/github/unifiedjs/unified-language-server
 
-[coc]: https://github.com/unifiedjs/.github/blob/HEAD/code-of-conduct.md
+[coverage-badge]: https://img.shields.io/codecov/c/github/unifiedjs/unified-language-server.svg
+
+[downloads]: https://www.npmjs.com/package/unified-language-server
+
+[downloads-badge]: https://img.shields.io/npm/dm/unified-language-server.svg
+
+[esm only]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
+
+[health]: https://github.com/unifiedjs/.github
 
 [language server]: https://microsoft.github.io/language-server-protocol/
 
 [license]: license
 
-[author]: https://github.com/aecepoglu
+[npm]: https://docs.npmjs.com/cli/install
+
+[remark]: https://github.com/remarkjs/remark
+
+[size]: https://bundlephobia.com/result?p=unified-language-server
+
+[size-badge]: https://img.shields.io/bundlephobia/minzip/unified-language-server.svg
+
+[sponsors-badge]: https://opencollective.com/unified/sponsors/badge.svg
+
+[support]: https://github.com/unifiedjs/.github/blob/HEAD/support.md
 
 [typescript]: https://www.typescriptlang.org
 
 [unified]: https://github.com/unifiedjs/unified
-
-[remark]: https://github.com/remarkjs/remark
 
 [unified-args]: https://github.com/unifiedjs/unified-args
 
