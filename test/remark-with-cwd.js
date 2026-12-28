@@ -1,3 +1,7 @@
+/**
+ * @import {Plugin} from 'unified'
+ */
+
 import {createUnifiedLanguageServer} from 'unified-language-server'
 
 createUnifiedLanguageServer({
@@ -7,7 +11,7 @@ createUnifiedLanguageServer({
   plugins: [warn]
 })
 
-/** @type {import('unified').Plugin<[]>} */
+/** @type {Plugin<[]>} */
 function warn() {
   return (_, file) => {
     file.message(file.cwd)

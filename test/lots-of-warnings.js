@@ -1,6 +1,11 @@
+/**
+ * @import {Root} from 'mdast'
+ * @import {Plugin} from 'unified'
+ */
+
 import assert from 'node:assert'
 
-/** @type {import('unified').Plugin<[], import('mdast').Root>} */
+/** @type {Plugin<[], Root>} */
 export default function lotsOfWarnings() {
   return (tree, file) => {
     // This tiny plugins expects running on a `# heading`.

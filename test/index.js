@@ -1,7 +1,10 @@
 /**
- * @typedef {import('vscode-languageserver').ConfigurationParams} ConfigurationParams
- * @typedef {import('vscode-languageserver').ProtocolConnection} ProtocolConnection
- * @typedef {import('../lib/index.js').UnifiedLanguageServerSettings} UnifiedLanguageServerSettings
+ * @import {
+ *   ConfigurationParams,
+ *   NotificationType,
+ *   ProtocolConnection,
+ *   RequestType
+ * } from 'vscode-languageserver'
  */
 
 import assert from 'node:assert/strict'
@@ -1151,7 +1154,7 @@ function startLanguageServer(serverFilePath, relativeCwd = './') {
  * Wait for an event type to be omitted.
  *
  * @template ReturnType
- * @param {import('vscode-languageserver').NotificationType<ReturnType>} type
+ * @param {NotificationType<ReturnType>} type
  * @returns {Promise<ReturnType>}
  */
 async function createOnNotificationPromise(type) {
@@ -1167,7 +1170,7 @@ async function createOnNotificationPromise(type) {
  * Wait for a request to be sent from the server to the client.
  *
  * @template Params
- * @param {import('vscode-languageserver').RequestType<Params, any, any>} type
+ * @param {RequestType<Params, any, any>} type
  * @returns {Promise<Params>}
  */
 async function createOnRequestPromise(type) {
