@@ -575,7 +575,7 @@ test('uninstalled processor w/ `defaultProcessor`', async () => {
 
   assert.deepEqual(
     cleanStack(log.message, 2).replace(/(imported from )[^\r\n]+/, '$1zzz'),
-    "Cannot find `xxx-missing-yyy` locally but using `defaultProcessor`, original error:\nError: Cannot find package 'xxx-missing-yyy' imported from zzz",
+    'Cannot find `xxx-missing-yyy` locally but using `defaultProcessor`, original error:\nAggregateError: Cannot find `xxx-missing-yyy`',
     'should work w/ `defaultProcessor`'
   )
 })
