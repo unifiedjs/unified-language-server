@@ -15,31 +15,37 @@ createUnifiedLanguageServer({
 function warn() {
   return (_, file) => {
     // Insert
-    file.message('', {line: 1, column: 1}).expected = ['insert me']
+    let message = file.message('', {line: 1, column: 1})
+    message.expected = ['insert me']
 
     // Replace
-    file.message('', {
+    message = file.message('', {
       start: {line: 1, column: 1},
       end: {line: 1, column: 7}
-    }).expected = ['replacement']
+    })
+    message.expected = ['replacement']
 
     // Delete
-    file.message('', {
+    message = file.message('', {
       start: {line: 1, column: 1},
       end: {line: 1, column: 7}
-    }).expected = ['']
+    })
+    message.expected = ['']
 
     // Insert
-    file.message('', {
+    message = file.message('', {
       start: {line: 1, column: 1},
       end: {line: 1, column: 7}
-    }).expected = ['alternative a', 'alternative b']
+    })
+    message.expected = ['alternative a', 'alternative b']
 
+    message = file.message('', {line: 1, column: 1})
     // @ts-expect-error We are deliberately testing invalid types here, because
-    // the expected field used to be untyped for a long time.
-    file.message('', {line: 1, column: 1}).expected = 'insert me'
+    // The expected field used to be untyped for a long time.
+    message.expected = 'insert me'
+    message = file.message('', {line: 1, column: 1})
     // @ts-expect-error
-    file.message('', {line: 1, column: 1}).expected = [12]
+    message.expected = [12]
     file.message('', {line: 1, column: 1})
   }
 }

@@ -3,17 +3,17 @@
  * @import {Plugin} from 'unified'
  */
 
-import assert from 'node:assert'
+import assert from 'node:assert/strict'
 
 /** @type {Plugin<[], Root>} */
 export default function lotsOfWarnings() {
   return (tree, file) => {
     // This tiny plugins expects running on a `# heading`.
-    assert(tree.type === 'root', 'expected `root`')
+    assert.ok(tree.type === 'root', 'expected `root`')
     const head = tree.children[0]
-    assert(head.type === 'heading', 'expected `heading`')
+    assert.ok(head.type === 'heading', 'expected `heading`')
     const headHead = head.children[0]
-    assert(headHead.type === 'text', 'expected `text`')
+    assert.ok(headHead.type === 'text', 'expected `text`')
 
     file.info('info', tree)
     file.message('warning', head)

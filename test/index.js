@@ -9,25 +9,25 @@
 
 import assert from 'node:assert/strict'
 import {spawn} from 'node:child_process'
-import process from 'node:process'
-import fs from 'node:fs/promises'
+import {mkdir, rm, writeFile} from 'node:fs/promises'
 import {afterEach, test} from 'node:test'
 import {fileURLToPath} from 'node:url'
+
 import {
-  createProtocolConnection,
   CodeActionRequest,
   ConfigurationRequest,
+  createProtocolConnection,
   DidChangeConfigurationNotification,
-  DidChangeWorkspaceFoldersNotification,
   DidChangeWatchedFilesNotification,
+  DidChangeWorkspaceFoldersNotification,
   DidCloseTextDocumentNotification,
   DidOpenTextDocumentNotification,
   DocumentFormattingRequest,
-  LogMessageNotification,
   InitializedNotification,
   InitializeRequest,
   IPCMessageReader,
   IPCMessageWriter,
+  LogMessageNotification,
   PublishDiagnosticsNotification,
   RegistrationRequest,
   ShowMessageRequest
@@ -37,10 +37,12 @@ import {
 let connection
 
 const testremarkrcPath = new URL('.testremarkrc.json', import.meta.url)
-afterEach(() => fs.rm(testremarkrcPath, {force: true}))
+
+afterEach(() => rm(testremarkrcPath, {force: true}))
 
 const testremarkignorePath = new URL('.testremarkignore', import.meta.url)
-afterEach(() => fs.rm(testremarkignorePath, {force: true}))
+
+afterEach(() => rm(testremarkignorePath, {force: true}))
 
 afterEach(() => {
   connection?.dispose()
@@ -337,7 +339,7 @@ test('global configuration `requireConfig`', async () => {
     'should emit empty diagnostics if requireConfig is true without config'
   )
 
-  await fs.writeFile(testremarkrcPath, '{}\n')
+  await writeFile(testremarkrcPath, '{}\n')
   const watchedFileDiagnosticsPromise = createOnNotificationPromise(
     PublishDiagnosticsNotification.type
   )
@@ -354,7 +356,7 @@ test('global configuration `requireConfig`', async () => {
 
 test('workspace configuration `ignorePath`', async () => {
   const workspace = new URL('./', import.meta.url)
-  await fs.writeFile(testremarkignorePath, 'lsp.md\n')
+  await writeFile(testremarkignorePath, 'lsp.md\n')
   startLanguageServer('remark-with-warnings.js')
 
   await connection.sendRequest(InitializeRequest.type, {
@@ -407,7 +409,7 @@ test('workspace configuration `ignorePath`', async () => {
 
 test('global configuration `ignorePath`', async () => {
   const workspace = new URL('./', import.meta.url)
-  await fs.writeFile(testremarkignorePath, 'lsp.md\n')
+  await writeFile(testremarkignorePath, 'lsp.md\n')
   startLanguageServer('remark-with-warnings.js')
 
   await connection.sendRequest(InitializeRequest.type, {
@@ -580,7 +582,7 @@ test('uninstalled processor w/ `defaultProcessor`', async () => {
   const log = await logPromise
 
   assert.deepEqual(
-    cleanStack(log.message, 2).replace(/(imported from )[^\r\n]+/, '$1zzz'),
+    cleanStack(log.message, 2).replace(/(imported from )[^\n\r]+/, '$1zzz'),
     'Cannot find `xxx-missing-yyy` locally but using `defaultProcessor`, original error:\nAggregateError: Cannot find `xxx-missing-yyy`',
     'should work w/ `defaultProcessor`'
   )
@@ -939,7 +941,7 @@ test('`initialize` w/ nothing (finds closest `package.json`)', async () => {
 
 test('`initialize` w/ nothing (find closest `.git`)', async () => {
   startLanguageServer('remark-with-cwd.js', '../')
-  await fs.mkdir(new URL('folder-with-git/.git', import.meta.url), {
+  await mkdir(new URL('folder-with-git/.git', import.meta.url), {
     recursive: true
   })
 
@@ -1012,8 +1014,10 @@ test('`initialize` w/ `workspaceFolders`', async () => {
     rootUri: null,
     capabilities: {},
     workspaceFolders: [
-      {uri: processCwd.href, name: ''}, // Farthest
-      {uri: otherCwd.href, name: ''} // Nearest
+      // Farthest
+      {uri: processCwd.href, name: ''},
+      // Nearest
+      {uri: otherCwd.href, name: ''}
     ]
   })
 
@@ -1096,9 +1100,14 @@ test('`workspace/didChangeWorkspaceFolders`', async () => {
 })
 
 /**
+ * Remove unpredictable content from a stack trace.
+ *
  * @param {string} stack
+ *   The stack trace to clean.
  * @param {number} max
+ *   The maximum number of lines.
  * @returns {string}
+ *   The cleaned stack trace.
  */
 function cleanStack(stack, max) {
   return stack
@@ -1118,9 +1127,10 @@ function cleanStack(stack, max) {
  * Any `window/logMessage` events emitted by the language server will be logged
  * to the console.
  *
- * @param {string} serverFilePath The path to the language server relative to
- * this test file.
- * @param relativeCwd The cwd to use for the process relative to this test file.
+ * @param {string} serverFilePath
+ *   The path to the language server relative to this test file.
+ * @param {string} relativeCwd
+ *   The cwd to use for the process relative to this test file.
  */
 function startLanguageServer(serverFilePath, relativeCwd = './') {
   const binary = fileURLToPath(new URL(serverFilePath, import.meta.url))
@@ -1160,10 +1170,13 @@ function startLanguageServer(serverFilePath, relativeCwd = './') {
  * Wait for an event type to be omitted.
  *
  * @template ReturnType
+ *   The expected type of the notification.
  * @param {NotificationType<ReturnType>} type
+ *   The LSP notification type.
  * @returns {Promise<ReturnType>}
+ *   The notification parameters.
  */
-async function createOnNotificationPromise(type) {
+function createOnNotificationPromise(type) {
   return new Promise((resolve) => {
     const disposable = connection.onNotification(type, (result) => {
       disposable.dispose()
@@ -1176,10 +1189,13 @@ async function createOnNotificationPromise(type) {
  * Wait for a request to be sent from the server to the client.
  *
  * @template Params
- * @param {RequestType<Params, any, any>} type
+ *   The expected type of the request.
+ * @param {RequestType<Params, unknown, unknown>} type
+ *   The LSP request type.
  * @returns {Promise<Params>}
+ *   The request parameters.
  */
-async function createOnRequestPromise(type) {
+function createOnRequestPromise(type) {
   return new Promise((resolve) => {
     const disposable = connection.onRequest(type, (result) => {
       disposable.dispose()
