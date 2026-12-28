@@ -235,8 +235,8 @@ versions of Node.js.
 As of now, that is Node.js 22.0+.
 Our projects sometimes work with older versions, but this is not guaranteed.
 
-This project uses [`vscode-languageserver`][vscode-languageserver] 7, which
-implements language server protocol 3.17.0.
+This project uses [`vscode-languageserver`][vscode-languageserver] 11, which
+implements language server protocol 3.18.0.
 It should work anywhere where LSP 3.6.0 or later is implemented.
 
 ## Related

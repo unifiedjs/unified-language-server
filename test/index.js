@@ -31,7 +31,7 @@ import {
   PublishDiagnosticsNotification,
   RegistrationRequest,
   ShowMessageRequest
-} from 'vscode-languageserver/node.js'
+} from 'vscode-languageserver/node'
 
 /** @type {ProtocolConnection} */
 let connection
@@ -506,7 +506,10 @@ test('unified-engine errors', async () => {
 
   assert.deepEqual(
     openDiagnostics.diagnostics.map(({message, ...rest}) => ({
-      message: cleanStack(message, 3),
+      message: cleanStack(
+        typeof message === 'string' ? message : message.value,
+        3
+      ),
       ...rest
     })),
     [
@@ -741,7 +744,10 @@ test('`initialize`, `textDocument/didOpen` (and a broken plugin)', async () => {
 
   assert.deepEqual(
     openDiagnostics.diagnostics.map(({message, ...rest}) => ({
-      message: cleanStack(message, 3),
+      message: cleanStack(
+        typeof message === 'string' ? message : message.value,
+        3
+      ),
       ...rest
     })),
     [
