@@ -201,6 +201,108 @@ test('`textDocument/didOpen`, `textDocument/didClose` (and diagnostics)', async 
   )
 })
 
+test('`textDocument/didOpen`, `textDocument/didClose` (and diagnostics) with markupMessageSupport', async () => {
+  startLanguageServer('remark-with-warnings.js')
+  await connection.sendRequest(InitializeRequest.type, {
+    processId: null,
+    rootUri: null,
+    capabilities: {
+      textDocument: {
+        diagnostic: {
+          markupMessageSupport: true
+        }
+      }
+    },
+    workspaceFolders: null
+  })
+  const uri = new URL('lsp.md', import.meta.url).href
+
+  const openDiagnosticsPromise = createOnNotificationPromise(
+    PublishDiagnosticsNotification.type
+  )
+  connection.sendNotification(DidOpenTextDocumentNotification.type, {
+    textDocument: {
+      uri,
+      languageId: 'markdown',
+      version: 1,
+      text: '# hi'
+    }
+  })
+  const openDiagnostics = await openDiagnosticsPromise
+
+  assert.deepEqual(
+    openDiagnostics,
+    {
+      uri,
+      version: 1,
+      diagnostics: [
+        {
+          range: {start: {line: 0, character: 0}, end: {line: 0, character: 4}},
+          message: {kind: 'markdown', value: 'info'},
+          severity: 3
+        },
+        {
+          range: {start: {line: 0, character: 0}, end: {line: 0, character: 4}},
+          message: {kind: 'markdown', value: 'warning'},
+          severity: 2
+        },
+        {
+          range: {start: {line: 0, character: 2}, end: {line: 0, character: 4}},
+          message: {kind: 'markdown', value: 'error'},
+          severity: 1,
+          code: 'a',
+          source: 'b',
+          codeDescription: {href: 'd'},
+          data: {expected: ['hello']}
+        },
+        {
+          range: {start: {line: 1, character: 2}, end: {line: 1, character: 3}},
+          message: {kind: 'markdown', value: 'node'},
+          severity: 2
+        },
+        {
+          range: {start: {line: 1, character: 2}, end: {line: 1, character: 3}},
+          message: {kind: 'markdown', value: 'position'},
+          severity: 2
+        },
+        {
+          range: {start: {line: 1, character: 2}, end: {line: 1, character: 2}},
+          message: {kind: 'markdown', value: 'point'},
+          severity: 2
+        },
+        {
+          range: {start: {line: 0, character: 0}, end: {line: 0, character: 0}},
+          message: {kind: 'markdown', value: 'nothing'},
+          severity: 2
+        },
+        {
+          range: {start: {line: 0, character: 0}, end: {line: 0, character: 0}},
+          message: {
+            kind: 'markdown',
+            value: 'note\n\nThese are some additional notes'
+          },
+          severity: 2
+        }
+      ]
+    },
+    'should emit diagnostics on `textDocument/didOpen`'
+  )
+
+  const closeDiagnosticsPromise = createOnNotificationPromise(
+    PublishDiagnosticsNotification.type
+  )
+  connection.sendNotification(DidCloseTextDocumentNotification.type, {
+    textDocument: {uri}
+  })
+  const closeDiagnostics = await closeDiagnosticsPromise
+
+  assert.deepEqual(
+    closeDiagnostics,
+    {uri, version: 1, diagnostics: []},
+    'should emit empty diagnostics on `textDocument/didClose`'
+  )
+})
+
 test('workspace configuration `requireConfig`', async () => {
   startLanguageServer('remark-with-warnings.js')
 
